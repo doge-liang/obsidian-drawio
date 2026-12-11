@@ -1,5 +1,5 @@
 // Downloads a pinned drawio webapp (draw.war = ZIP) and extracts static files to webapp/.
-import { copyFileSync, createWriteStream, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -125,9 +125,14 @@ async function main() {
     }
 
     mkdirSync(join(process.cwd(), 'src', 'preview'), { recursive: true });
-    copyFileSync(join(OUT_DIR, 'js', 'viewer.min.js'),
-      join(process.cwd(), 'src', 'preview', 'viewer.min.txt'));
-    await bundleStencils(OUT_DIR, join(process.cwd(), 'src', 'preview', 'stencils.generated.txt'));
+    const packedStencils = await bundleStencils(
+      OUT_DIR, join(process.cwd(), 'src', 'preview', 'stencils.generated.txt'));
+    const viewer = await readFile(join(OUT_DIR, 'js', 'viewer.min.js'), 'utf8');
+    // Some WARs concatenate the standalone stencil script byte-for-byte into
+    // the viewer. The plugin loads the generated XML itself, so do not ship a
+    // redundant copy (or its loader). Leave the offline editor untouched.
+    await writeFile(join(process.cwd(), 'src', 'preview', 'viewer.min.txt'),
+      packedStencils ? viewer.replace(packedStencils, '') : viewer);
 
     await writeFile(join(OUT_DIR, 'DRAWIO_VERSION'), DRAWIO_VERSION + '\n');
     console.log(`drawio ${DRAWIO_VERSION} extracted to ${OUT_DIR}`);
