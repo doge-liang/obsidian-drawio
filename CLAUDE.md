@@ -144,19 +144,19 @@ name; the manifest id inside is `drawio-editor`).
   `tests/sanitizeViewer.test.ts` (parses + boots GraphViewer), and
   `tests/viewerBlobSafety.test.ts` gates the mobile-fatal regex constructs
   (see the regex checklist below); both skip when `viewer.min.txt` is absent.
-- **Previews shift the viewBox origin to re-centre the diagram**
-  (`ViewerRenderer.ts`, `VIEWBOX_CENTERING_SHIFT`). GraphViewer insets the
-  diagram by an 8px border but sizes the SVG as `bounds + 25`, so its own output
-  sits ~8 user units left of centre (measured: 13.4px vs 26.0px gutters on an
-  embed, 30.2 vs 58.5 on a code block). We emit `viewBox="-4 -4 w h"` — origin
-  shifted, size untouched — which equalises them exactly. **The shift is derived
-  from GraphViewer's constants, not chosen**: `tests/viewerBorderContract.dom.test.ts`
-  measures the border, the padding, and the half-pixel shape alignment off the
-  REAL vendored viewer and recomputes the shift from them, so a drawio bump that
-  moves any of the three fails loudly. Re-derive the shift then; don't relax the
-  test. Note `svg.getBBox()` is NOT a usable content bound here — it unions in a
-  zero-sized structural `<g>` at the origin and reports the diagram as far wider
-  and further left than it is.
+- **The preview centering shift follows the pinned viewer**
+  (`ViewerRenderer.ts`, `VIEWBOX_CENTERING_SHIFT`). The v32.8.2 viewer applies
+  translation on an SVG group instead of rewriting the shapes' own coordinates.
+  Its 8px border, 17px total padding, and half-pixel shape alignment result in
+  equal 8.5px gutters, so the viewBox origin is zero. The contract test measures
+  both axes from the real viewer and recomputes the shift; re-derive it rather
+  than weakening the test if a future pin changes the layout.
+- **Offline stencil data comes from the checksummed WAR.** Older releases ship
+  standalone XML; v32.8.2 packs the same stencil definitions into
+  `js/stencils.min.js`. The build decodes that bundle into the existing lazy
+  XML registry format and keeps the Office namespace assertion. Preview builds
+  omit the redundant packed script when it is already embedded byte-for-byte
+  in the viewer. The full offline editor webapp is unchanged.
 - **`svgSanitizer.ts` is a custom scrub, NOT DOMPurify.** DOMPurify strips
   `foreignObject`, which erases drawio's `html=1` text labels. Do **not** swap back to
   DOMPurify. It still removes script/embedding elements, `on*` handlers,

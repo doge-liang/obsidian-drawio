@@ -14,9 +14,8 @@ const prod = process.argv[2] === 'production';
 // The vendored drawio viewer carries createElement("script") call sites that
 // trip the plugin-review scanner. The scrub lives in scripts/sanitize-viewer.mjs
 // — shared with tests/sanitizeViewer.test.ts so the tested transform is exactly
-// the shipped one — keeping the committed viewer.min.txt a pristine copy of
-// upstream. It throws (failing the build loudly) whenever the minified shape
-// drifts from the pinned snippets.
+// the shipped one. The fetch step only strips a redundant stencil bundle;
+// this transform handles the two remaining sites and fails on minified drift.
 const sanitizeDrawioViewerPlugin = {
   name: 'sanitize-drawio-viewer',
   setup(build) {
