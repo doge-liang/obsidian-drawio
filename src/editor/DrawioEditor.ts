@@ -1,7 +1,8 @@
 import { Notice } from 'obsidian';
 import { DrawioSource, isExportingSource } from '../model/DrawioSource';
 import {
-  buildLoadMessage, buildConfigureMessage, buildExportMessage, buildSavedMessage, parseDrawioEvent,
+  buildLoadMessage, buildConfigureMessage, buildExportMessage, buildFitWindowMessage, buildSavedMessage,
+  parseDrawioEvent,
 } from './embedMessages';
 import { buildEmbedQuery } from '../constants';
 
@@ -11,6 +12,8 @@ export interface DrawioEditorDeps {
   isDark(): boolean;
   showLibraries(): boolean;
   pngExportScale?(): number;
+  /** Zoom to fit the window once a freshly initialised editor has loaded the diagram. */
+  fitOnOpen?(): boolean;
   /** Pin/unpin the local server so it isn't idle-stopped while editing. */
   acquireServer(): void;
   releaseServer(): void;
@@ -27,6 +30,16 @@ export interface DrawioEditorOptions {
 }
 
 const DEFAULT_EXPORT_TIMEOUT_MS = 15_000;
+
+/** drawio reports its graph container's size with the `load` event. Fitting a
+ * container with no area (e.g. a view that isn't laid out yet) would compute a
+ * zero or negative zoom, so skip the fit then. Older drawio builds that don't
+ * report a size are fitted as usual. */
+function hasVisibleContainer(ev: { [k: string]: unknown }): boolean {
+  const size = ev.containerSize as { width?: unknown; height?: unknown } | undefined;
+  if (!size || typeof size !== 'object') return true;
+  return typeof size.width === 'number' && typeof size.height === 'number' && size.width > 0 && size.height > 0;
+}
 
 /**
  * Reusable drawio editor surface: an <iframe> loading the drawio webapp in embed
@@ -62,6 +75,10 @@ export class DrawioEditor {
   private closeRequested = false;
   private exitAfterWrite = false;
   private loaded = false;
+  /** Set on each drawio `init` (a fresh editor instance, including the iframe
+   * reload after a popout adoption) and consumed by the `load` that follows,
+   * so a later reload() of changed file contents keeps the user's zoom. */
+  private fitPending = false;
 
   constructor(
     private container: HTMLElement,
@@ -139,8 +156,13 @@ export class DrawioEditor {
         break;
       case 'load':
         this.loaded = true;
+        if (this.fitPending) {
+          this.fitPending = false;
+          if (hasVisibleContainer(ev)) this.post(buildFitWindowMessage());
+        }
         break;
       case 'init': {
+        this.fitPending = this.deps.fitOnOpen?.() ?? false;
         let xml: string;
         try {
           xml = await this.source.read();
