@@ -205,6 +205,16 @@ export class DrawioSettingTab extends PluginSettingTab {
           .onChange((v) => { s.showLibraries = v; save(); }));
 
       new Setting(containerEl)
+        .setName('Fit diagram to window on open')
+        .setDesc(
+          "Zoom the editor so the whole diagram fills the visible area when it opens, like drawio's " +
+          'View → Fit window. When off, diagrams open at 100%.',
+        )
+        .addToggle((t) => t
+          .setValue(s.fitDiagramOnOpen)
+          .onChange((v) => { s.fitDiagramOnOpen = v; save(); }));
+
+      new Setting(containerEl)
         .setName('Server idle timeout (seconds)')
         .setDesc('Stop the local drawio server after this idle period (minimum 5). Only used in Offline mode.')
         .addText((t) => {
