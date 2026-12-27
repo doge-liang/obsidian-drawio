@@ -159,6 +159,7 @@ export default class DrawioPlugin extends Plugin {
       isDark: () => this.settings.followObsidianTheme && this.isDark(),
       showLibraries: () => this.settings.showLibraries,
       pngExportScale: () => this.settings.pngExportScale,
+      fitOnOpen: () => this.settings.fitDiagramOnOpen,
       acquireServer: () => this.server!.acquire(),
       releaseServer: () => this.server!.release(),
     };
