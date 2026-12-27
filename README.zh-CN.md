@@ -101,6 +101,7 @@
 | **Preview alignment**（预览对齐） | 渲染的预览居中（默认）或左对齐。 |
 | **Follow Obsidian theme**（跟随 Obsidian 主题） | 让编辑器匹配 Obsidian 的亮色/暗色主题。 |
 | **Show shape libraries**（显示形状库） | 切换编辑器的形状面板。 |
+| **Fit diagram to window on open**（打开时适应窗口） | 桌面端：打开编辑器时自动缩放，使整个图表填满可见区域，效果同 drawio 的 **View → Fit window**（视图 → 适应窗口）。默认关闭，即按 100% 打开。 |
 | **Server idle timeout**（服务器空闲超时） | 空闲达到此时长后停止本地服务器（最小 5 秒）。仅在 Offline 模式下有意义。 |
 | **Migrate from the old Diagrams plugin**（从旧版 Diagrams 插件迁移） | 桌面端：**Scan vault…** 会列出带内嵌 drawio 数据的普通 `.svg`，确认后改名为 `.drawio.svg`。 |
 
