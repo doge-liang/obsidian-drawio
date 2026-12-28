@@ -8,6 +8,27 @@ The release workflow publishes the tagged version's section below as the GitHub
 release notes, so a version's section must be complete before its tag is pushed
 (see the Release process section of CLAUDE.md).
 
+## 0.8.0 - 2026-12-28
+
+### Added
+
+- **Create and insert diagram** creates a diagram and embeds it directly in the
+  current note. Contributed by @xialu4820723.
+- Press **Escape** in a modal diagram editor to save the current edit and return
+  to the note. Contributed by @xialu4820723.
+- **Fit diagram to window on open** automatically fits diagrams to the editor
+  area when enabled. Off by default. Contributed by @eugenezimin.
+
+### Fixed
+
+- Resizing an embedded `.drawio.svg` or `.drawio.png` no longer opens the editor
+  when the resize handle is released. Contributed by @xialu4820723.
+- Saved image diagrams refresh in notes without reopening the note, including
+  diagrams that were offscreen when saved. Contributed by @xialu4820723.
+- Diagrams retain their current zoom when changes on disk are reloaded.
+- Restored background diagram tabs load at a usable zoom when activated,
+  rather than shrinking to 1%.
+
 ## 0.7.2 - 2026-10-28
 
 ### Changed — action may be required
