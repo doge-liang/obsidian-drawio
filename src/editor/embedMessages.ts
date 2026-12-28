@@ -19,6 +19,14 @@ export function buildExportMessage(format: 'svg' | 'png' | 'xmlsvg' | 'xmlpng', 
   });
 }
 
+/**
+ * Runs drawio's own View → Fit window action (Ctrl/Cmd+Shift+H): with page view
+ * on it fits the page(s), otherwise the diagram, and centers the result.
+ */
+export function buildFitWindowMessage(): string {
+  return JSON.stringify({ action: 'invokeAction', actionName: 'fitWindow' });
+}
+
 export function buildSavedMessage(): string {
   return JSON.stringify({ action: 'status', message: '', modified: false });
 }

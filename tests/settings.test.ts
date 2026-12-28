@@ -31,6 +31,10 @@ describe('DEFAULT_SETTINGS', () => {
     expect(DEFAULT_SETTINGS.previewAlignment).toBe('center');
   });
 
+  it("opens the editor at drawio's default zoom unless fit-on-open is enabled", () => {
+    expect(DEFAULT_SETTINGS.fitDiagramOnOpen).toBe(false);
+  });
+
   it('defaults to the editable file view with the built-in editor click action', () => {
     expect(DEFAULT_SETTINGS.readonlyFileView).toBe(false);
     expect(DEFAULT_SETTINGS.previewClickAction).toBe('editor');
@@ -46,6 +50,7 @@ describe('DEFAULT_SETTINGS', () => {
         'customDrawioUrl',
         'drawioMode',
         'editButtonAction',
+        'fitDiagramOnOpen',
         'followObsidianTheme',
         'newDiagramFolder',
         'newDiagramFormat',

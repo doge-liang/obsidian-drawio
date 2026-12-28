@@ -35,6 +35,7 @@ describe('DrawioSettingTab', () => {
     expect(names).toContain('Editor source');
     expect(names).toContain('Server idle timeout (seconds)');
     expect(names).toContain('Show shape libraries');
+    expect(names).toContain('Fit diagram to window on open');
     expect(names).toContain('New diagram location');
     expect(names).toContain('Open diagram files read-only');
     expect(names).toContain('Preview click action');
@@ -75,6 +76,7 @@ describe('DrawioSettingTab', () => {
     expect(names).not.toContain('Custom drawio URL');
     expect(names).not.toContain('Server idle timeout (seconds)');
     expect(names).not.toContain('Show shape libraries');
+    expect(names).not.toContain('Fit diagram to window on open');
     expect(names).not.toContain('New diagram location');
     expect(names).not.toContain('New diagram folder');
     expect(names).not.toContain('Open diagram files read-only');

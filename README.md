@@ -101,6 +101,7 @@ Phones and tablets behave identically: previews everywhere, no editing. Tapping 
 | **Preview alignment** | Center (default) or left-align rendered previews. |
 | **Follow Obsidian theme** | Match the editor to Obsidian's light/dark theme. |
 | **Show shape libraries** | Toggle the editor's shape panel. |
+| **Fit diagram to window on open** | Desktop: zoom the editor so the whole diagram fills the visible area when it opens, like drawio's **View → Fit window**. Off by default, which opens diagrams at 100%. |
 | **Server idle timeout** | Stop the local server after this idle period (minimum 5 s). Only relevant in Offline mode. |
 | **Migrate from the old Diagrams plugin** | Desktop: **Scan vault…** lists ordinary `.svg` files with embedded drawio data and, after confirmation, renames them to `.drawio.svg`. |
 

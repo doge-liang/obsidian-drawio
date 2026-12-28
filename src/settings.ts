@@ -29,6 +29,9 @@ export interface DrawioSettings {
   previewClickAction: PreviewClickAction;
   /** Desktop interactive viewer: Edit action for file-backed diagrams. */
   editButtonAction: EditButtonAction;
+  /** Desktop editor: zoom to fit the window (drawio's View → Fit window)
+   * once the diagram has loaded, instead of opening at 100%. */
+  fitDiagramOnOpen: boolean;
   /** Last DRAWIO_VERSION whose out-of-date-webapp notice has been shown.
    * Staying on an older webapp is a legitimate choice, so the notice fires
    * once per pinned version instead of on every load. Internal state — it has
@@ -52,5 +55,6 @@ export const DEFAULT_SETTINGS: DrawioSettings = {
   readonlyFileView: false,
   previewClickAction: 'editor',
   editButtonAction: 'editor',
+  fitDiagramOnOpen: false,
   webappVersionNoticeShownFor: '',
 };
