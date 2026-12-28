@@ -101,7 +101,7 @@ Phones and tablets behave identically: previews everywhere, no editing. Tapping 
 | **Preview alignment** | Center (default) or left-align rendered previews. |
 | **Follow Obsidian theme** | Match the editor to Obsidian's light/dark theme. |
 | **Show shape libraries** | Toggle the editor's shape panel. |
-| **Fit diagram to window on open** | Desktop: zoom the editor so the whole diagram fills the visible area when it opens, like drawio's **View → Fit window**. Off by default, which opens diagrams at 100%. |
+| **Fit diagram to window on open** | Desktop: zoom the editor so the whole diagram fills the visible area when it opens, like drawio's **View → Fit window**. Off by default, preserving drawio's default zoom behavior. If the editor initially has no visible area, automatic fitting is skipped. |
 | **Server idle timeout** | Stop the local server after this idle period (minimum 5 s). Only relevant in Offline mode. |
 | **Migrate from the old Diagrams plugin** | Desktop: **Scan vault…** lists ordinary `.svg` files with embedded drawio data and, after confirmation, renames them to `.drawio.svg`. |
 
@@ -175,6 +175,7 @@ The download chart is updated daily from [Obsidian's official stats](https://git
 
 - [@Raumo0](https://github.com/Raumo0) proposed [archive checksum verification](https://github.com/doge-liang/obsidian-drawio/issues/17) and the [interactive viewer](https://github.com/doge-liang/obsidian-drawio/issues/18), and implemented the [interactive viewer and resizable previews](https://github.com/doge-liang/obsidian-drawio/pull/19).
 - [@xialu4820723](https://github.com/xialu4820723) fixed [embed resizing and image refresh after saving](https://github.com/doge-liang/obsidian-drawio/pull/36) and added [diagram creation directly in notes](https://github.com/doge-liang/obsidian-drawio/pull/37).
+- [@eugenezimin](https://github.com/eugenezimin) added the [Fit diagram to window on open setting](https://github.com/doge-liang/obsidian-drawio/pull/41).
 
 Thanks to everyone who reports bugs, suggests improvements, and submits pull requests. See [GitHub’s contributor graph](https://github.com/doge-liang/obsidian-drawio/graphs/contributors) for commit activity.
 

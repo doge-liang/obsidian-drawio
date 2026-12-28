@@ -101,7 +101,7 @@
 | **Preview alignment**（预览对齐） | 渲染的预览居中（默认）或左对齐。 |
 | **Follow Obsidian theme**（跟随 Obsidian 主题） | 让编辑器匹配 Obsidian 的亮色/暗色主题。 |
 | **Show shape libraries**（显示形状库） | 切换编辑器的形状面板。 |
-| **Fit diagram to window on open**（打开时适应窗口） | 桌面端：打开编辑器时自动缩放，使整个图表填满可见区域，效果同 drawio 的 **View → Fit window**（视图 → 适应窗口）。默认关闭，即按 100% 打开。 |
+| **Fit diagram to window on open**（打开时适应窗口） | 桌面端：打开编辑器时自动缩放，使整个图表填满可见区域，效果同 drawio 的 **View → Fit window**（视图 → 适应窗口）。默认关闭，保持 drawio 原有的缩放行为。若编辑器初次加载时没有可见区域，则跳过自动适应。 |
 | **Server idle timeout**（服务器空闲超时） | 空闲达到此时长后停止本地服务器（最小 5 秒）。仅在 Offline 模式下有意义。 |
 | **Migrate from the old Diagrams plugin**（从旧版 Diagrams 插件迁移） | 桌面端：**Scan vault…** 会列出带内嵌 drawio 数据的普通 `.svg`，确认后改名为 `.drawio.svg`。 |
 
@@ -175,6 +175,7 @@ npm run build          # 类型检查 + 生产构建
 
 - [@Raumo0](https://github.com/Raumo0) 提议加入[安装包校验](https://github.com/doge-liang/obsidian-drawio/issues/17)和[交互式预览](https://github.com/doge-liang/obsidian-drawio/issues/18)，并实现了[交互式预览和预览高度调节](https://github.com/doge-liang/obsidian-drawio/pull/19)。
 - [@xialu4820723](https://github.com/xialu4820723) 修复了[嵌入预览尺寸和保存后的图片刷新](https://github.com/doge-liang/obsidian-drawio/pull/36)，并加入了[直接在笔记中创建图表](https://github.com/doge-liang/obsidian-drawio/pull/37)的功能。
+- [@eugenezimin](https://github.com/eugenezimin) 加入了[打开时自动适应窗口的设置](https://github.com/doge-liang/obsidian-drawio/pull/41)。
 
 感谢每一位报告问题、提出建议和提交 PR 的朋友。[GitHub 贡献者统计](https://github.com/doge-liang/obsidian-drawio/graphs/contributors)记录了仓库的提交活动。
 

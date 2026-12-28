@@ -40,8 +40,9 @@ Run in a desktop test vault after `npm run build` and copying the plugin (or sym
 - [ ] Disabling the plugin removes the left-alignment (previews in still-open notes fall back to centered).
 - [ ] "Custom URL" mode loads the editor from the configured URL (e.g. https://embed.diagrams.net/).
 - [ ] Server idle timeout persists across reloads; values below 5 are rejected.
-- [ ] With **Fit diagram to window on open** on, a `.drawio` tab, an embed and a code block each open fitted to the editor area (page view on: the page fits; page view off: the diagram fits). With it off they open at 100%.
-- [ ] With the setting on, zoom in, then change the file on disk: the editor reloads the contents and keeps your zoom. Popping the tab out into a new window fits it again.
+- [ ] With **Fit diagram to window on open** on, a `.drawio` tab, an embed and a code block each open fitted to the editor area (page view on: the page fits; page view off: the diagram fits). With it off they retain drawio's default zoom behavior.
+- [ ] With the setting on, zoom in, then change the file on disk: the editor reloads the contents without issuing a second Fit window command (drawio itself may reset the zoom). Popping the tab out into a new window fits it again if the editor has a visible area.
+- [ ] If the editor initially loads in a hidden, zero-sized container, automatic fitting is skipped. Once visible, use View → Fit window if necessary.
 
 ## Server lifecycle
 - [ ] First edit lazily starts the local server (check the dev console / network).
