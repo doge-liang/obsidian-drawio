@@ -208,7 +208,7 @@ export class DrawioSettingTab extends PluginSettingTab {
         .setName('Fit diagram to window on open')
         .setDesc(
           "Zoom the editor so the whole diagram fills the visible area when it opens, like drawio's " +
-          'View → Fit window. When off, diagrams open at 100%.',
+          'View → Fit window. When off, drawio uses its default zoom behavior.',
         )
         .addToggle((t) => t
           .setValue(s.fitDiagramOnOpen)

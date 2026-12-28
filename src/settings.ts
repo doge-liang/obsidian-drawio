@@ -30,7 +30,7 @@ export interface DrawioSettings {
   /** Desktop interactive viewer: Edit action for file-backed diagrams. */
   editButtonAction: EditButtonAction;
   /** Desktop editor: zoom to fit the window (drawio's View → Fit window)
-   * once the diagram has loaded, instead of opening at 100%. */
+   * once the diagram has loaded, instead of using drawio's default zoom. */
   fitDiagramOnOpen: boolean;
   /** Last DRAWIO_VERSION whose out-of-date-webapp notice has been shown.
    * Staying on an older webapp is a legitimate choice, so the notice fires

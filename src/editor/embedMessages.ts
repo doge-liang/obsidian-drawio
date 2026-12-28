@@ -5,11 +5,13 @@ export type DrawioEvent =
   | { event: 'autosave'; xml: string }
   | { event: 'exit'; modified?: boolean }
   | { event: 'shortcut'; command: string }
-  | { event: 'export'; data: string; xml?: string; format?: string }
+  | { event: 'export'; data?: string; xml?: string; format?: string; scale?: number; message?: { reloadId?: number } }
   | { event: 'configure' };
 
-export function buildLoadMessage(xml: string, opts: { dark: boolean }): string {
-  return JSON.stringify({ action: 'load', xml, autosave: 1, modified: 0, dark: opts.dark });
+export function buildLoadMessage(xml: string, opts: { dark: boolean; scale?: number }): string {
+  return JSON.stringify({ action: 'load', xml, autosave: 1, modified: 0, dark: opts.dark,
+    ...(opts.scale !== undefined && Number.isFinite(opts.scale) && opts.scale > 0 ? { scale: opts.scale } : {}),
+  });
 }
 
 export function buildExportMessage(format: 'svg' | 'png' | 'xmlsvg' | 'xmlpng', pngScale = 2): string {
