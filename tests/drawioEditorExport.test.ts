@@ -126,6 +126,21 @@ describe('DrawioEditor export round-trip (dual-format sources)', () => {
     expect(onExit).not.toHaveBeenCalled();
   });
 
+  it('does not persist the XML zoom reply as an image export', async () => {
+    const { source, writes } = makeExportingSource();
+    await mount(source);
+    dispatch({ event: 'load' });
+    await editor!.reload();
+    const request = JSON.parse(posts.at(-1)!);
+    dispatch({ event: 'save', xml: '<mxfile/>' });
+    dispatch({ event: 'export', format: 'xml', scale: 1.75, message: request });
+    await flush();
+    expect(writes).toEqual([]);
+    dispatch({ event: 'export', format: 'xmlsvg', data: 'image' });
+    await flush();
+    expect(writes).toEqual(['image']);
+  });
+
   it('defers exit-on-save until the export has been persisted', async () => {
     const { source, writes } = makeExportingSource();
     await mount(source);

@@ -14,6 +14,13 @@ describe('embedMessages', () => {
     expect(msg).toEqual({ action: 'export', format: 'svg' });
   });
 
+  it('includes a valid zoom when reloading and ignores invalid zoom values', () => {
+    expect(JSON.parse(buildLoadMessage('<mxfile/>', { dark: false, scale: 1.75 })).scale).toBe(1.75);
+    for (const scale of [0, -1, NaN, Infinity]) {
+      expect(JSON.parse(buildLoadMessage('<mxfile/>', { dark: false, scale }))).not.toHaveProperty('scale');
+    }
+  });
+
   it("builds a message that runs drawio's Fit window action", () => {
     const msg = JSON.parse(buildFitWindowMessage());
     expect(msg).toEqual({ action: 'invokeAction', actionName: 'fitWindow' });

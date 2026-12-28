@@ -57,6 +57,27 @@ describe('DrawioEditor fit on open', () => {
     await flush();
   }
 
+  function hiddenIframe() {
+    let notify!: () => void;
+    let width = 0;
+    const disconnect = vi.fn();
+    const observe = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { notify = callback; }
+      observe = observe;
+      disconnect = disconnect;
+    });
+    const iframe = container.querySelector('iframe')!;
+    Object.defineProperties(iframe, {
+      clientWidth: { get: () => width },
+      clientHeight: { get: () => width },
+    });
+    return {
+      observe, disconnect,
+      reveal: () => { width = 800; notify(); },
+    };
+  }
+
   const fits = () => posts.filter((p) => p.action === 'invokeAction' && p.actionName === 'fitWindow');
 
   beforeEach(() => {
@@ -69,6 +90,8 @@ describe('DrawioEditor fit on open', () => {
     editor?.destroy();
     editor = null;
     container.remove();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it('runs Fit window right after the diagram loads when enabled', async () => {
@@ -90,13 +113,35 @@ describe('DrawioEditor fit on open', () => {
     expect(fits()).toHaveLength(0);
   });
 
-  it("keeps the user's zoom when reload() pushes changed file contents", async () => {
-    await mount(true);
+  it.each([true, false])('preserves zoom on reload (fit-on-open: %s)', async (enabled) => {
+    await mount(enabled);
     await openDiagram();
     await editor!.reload();
+    const request = posts.at(-1)!;
+    expect(request).toMatchObject({ action: 'export', format: 'xml', reloadId: expect.any(Number) });
+    dispatch({ event: 'export', format: 'xml', scale: 1.75, message: request });
+    await flush();
+    expect(posts.at(-1)).toMatchObject({ action: 'load', scale: 1.75, xml: '<mxfile/>' });
     dispatch({ event: 'load', containerSize: VISIBLE });
     await flush();
-    expect(fits()).toHaveLength(1);
+    expect(fits()).toHaveLength(enabled ? 1 : 0);
+  });
+
+  it('ignores stale reload replies and falls back when no zoom reply arrives', async () => {
+    await mount(true);
+    await openDiagram();
+    vi.useFakeTimers();
+    await editor!.reload();
+    const stale = posts.at(-1)!;
+    await editor!.reload();
+    const current = posts.at(-1)!;
+    dispatch({ event: 'export', format: 'xml', scale: 1.75, message: stale });
+    expect(posts.at(-1)).toEqual(current);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(posts.at(-1)).toMatchObject({ action: 'load', xml: '<mxfile/>' });
+    expect(posts.at(-1)).not.toHaveProperty('scale');
+    dispatch({ event: 'export', format: 'xml', scale: 1.75, message: current });
+    expect(posts.filter(p => p.action === 'load')).toHaveLength(2);
   });
 
   it('fits again after drawio re-initialises (e.g. the iframe reloads in a popout)', async () => {
@@ -104,6 +149,36 @@ describe('DrawioEditor fit on open', () => {
     await openDiagram();
     await openDiagram();
     expect(fits()).toHaveLength(2);
+  });
+
+  it.each([true, false])('waits until a hidden editor is laid out (fit-on-open: %s)', async (enabled) => {
+    await mount(enabled);
+    const hidden = hiddenIframe();
+    dispatch({ event: 'init' });
+    await flush();
+    expect(hidden.observe).toHaveBeenCalledWith(container.querySelector('iframe'));
+    expect(posts).toEqual([]);
+    await editor!.reload();
+    expect(posts).toEqual([]);
+    hidden.reveal();
+    await flush();
+    expect(hidden.disconnect).toHaveBeenCalledOnce();
+    expect(posts.map(p => p.action)).toEqual(['load']);
+    dispatch({ event: 'load', containerSize: VISIBLE });
+    await flush();
+    expect(fits()).toHaveLength(enabled ? 1 : 0);
+  });
+
+  it('disconnects the visibility observer if the hidden tab is closed', async () => {
+    await mount(true);
+    const hidden = hiddenIframe();
+    dispatch({ event: 'init' });
+    await flush();
+    editor!.destroy();
+    expect(hidden.disconnect).toHaveBeenCalledOnce();
+    hidden.reveal();
+    await flush();
+    expect(posts).toEqual([]);
   });
 
   it('skips the fit while drawio reports a container without area', async () => {
@@ -114,7 +189,11 @@ describe('DrawioEditor fit on open', () => {
 
   it('still fits when an older drawio build reports no container size', async () => {
     await mount(true);
-    await openDiagram(undefined);
+    dispatch({ event: 'init' });
+    await flush();
+    expect(fits()).toHaveLength(0);
+    dispatch({ event: 'load' });
+    await flush();
     expect(fits()).toEqual([FIT]);
   });
 });

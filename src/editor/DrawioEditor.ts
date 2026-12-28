@@ -30,6 +30,7 @@ export interface DrawioEditorOptions {
 }
 
 const DEFAULT_EXPORT_TIMEOUT_MS = 15_000;
+const RELOAD_ZOOM_TIMEOUT_MS = 1_000;
 
 /** drawio reports its graph container's size with the `load` event. Fitting a
  * container with no area (e.g. a view that isn't laid out yet) would compute a
@@ -77,8 +78,12 @@ export class DrawioEditor {
   private loaded = false;
   /** Set on each drawio `init` (a fresh editor instance, including the iframe
    * reload after a popout adoption) and consumed by the `load` that follows,
-   * so a later reload() of changed file contents keeps the user's zoom. */
+   * so a later reload() does not issue another Fit window action. */
   private fitPending = false;
+  private initialVisibilityObserver: ResizeObserver | null = null;
+  private initRevision = 0;
+  private reloadRevision = 0;
+  private pendingReload: { id: number; xml: string; timer: number } | null = null;
 
   constructor(
     private container: HTMLElement,
@@ -124,11 +129,73 @@ export class DrawioEditor {
     if (this.onMessage) this.win.addEventListener('message', this.onMessage);
   }
 
-  /** Push fresh XML into the running editor (e.g. the file changed on disk). */
+  private stopWaitingForVisibility(): void {
+    this.initialVisibilityObserver?.disconnect();
+    this.initialVisibilityObserver = null;
+  }
+
+  private async loadInitialDiagram(revision: number): Promise<void> {
+    try {
+      const xml = await this.source.read();
+      if (!this.destroyed && revision === this.initRevision) {
+        this.post(buildLoadMessage(xml, { dark: this.deps.isDark() }));
+      }
+    } catch (err) {
+      new Notice('Drawio: failed to read diagram');
+      console.error(err);
+    }
+  }
+
+  /** drawio's own initial fit can shrink a zero-sized graph to 1%.
+   * Wait to send the first load until a restored/background tab has an area,
+   * even when the optional Fit window action is disabled. */
+  private loadWhenVisible(): void {
+    const iframe = this.iframe;
+    if (!iframe) return;
+    const revision = ++this.initRevision;
+    const visible = () => iframe.clientWidth > 0 && iframe.clientHeight > 0;
+    const Observer = (this.win as Window & typeof globalThis).ResizeObserver;
+    if (visible() || !Observer) {
+      void this.loadInitialDiagram(revision);
+      return;
+    }
+    this.initialVisibilityObserver = new Observer(() => {
+      if (!visible() || revision !== this.initRevision || this.destroyed) return;
+      this.stopWaitingForVisibility();
+      void this.loadInitialDiagram(revision);
+    });
+    this.initialVisibilityObserver.observe(iframe);
+  }
+
+  private clearPendingReload(): void {
+    if (this.pendingReload) window.clearTimeout(this.pendingReload.timer);
+    this.pendingReload = null;
+  }
+
+  private finishReload(id: number, scale?: number): void {
+    const pending = this.pendingReload;
+    if (!pending || pending.id !== id) return;
+    this.clearPendingReload();
+    this.post(buildLoadMessage(pending.xml, { dark: this.deps.isDark(), scale }));
+  }
+
+  /** Push fresh XML into the editor while preserving its current zoom.
+   * The lightweight XML export reply includes the current graph scale.
+   * Unlike image exports it does not render a preview or write to the vault.
+   * Older/custom editors may not respond, so fall back to a normal load. */
   async reload(): Promise<void> {
-    if (!this.iframe) return;
+    if (!this.iframe || this.initialVisibilityObserver) return;
+    const id = ++this.reloadRevision;
+    this.clearPendingReload();
     const xml = await this.source.read();
-    this.post(buildLoadMessage(xml, { dark: this.deps.isDark() }));
+    if (this.destroyed || id !== this.reloadRevision) return;
+    if (!this.loaded) {
+      this.post(buildLoadMessage(xml, { dark: this.deps.isDark() }));
+      return;
+    }
+    const timer = window.setTimeout(() => this.finishReload(id), RELOAD_ZOOM_TIMEOUT_MS);
+    this.pendingReload = { id, xml, timer };
+    this.post(JSON.stringify({ action: 'export', format: 'xml', reloadId: id }));
   }
 
   /** Commit an active label edit, then use drawio's native save-and-exit path. */
@@ -162,16 +229,12 @@ export class DrawioEditor {
         }
         break;
       case 'init': {
+        this.loaded = false;
+        this.stopWaitingForVisibility();
+        ++this.reloadRevision;
+        this.clearPendingReload();
         this.fitPending = this.deps.fitOnOpen?.() ?? false;
-        let xml: string;
-        try {
-          xml = await this.source.read();
-        } catch (err) {
-          new Notice('Drawio: failed to read diagram');
-          console.error(err);
-          break;
-        }
-        this.post(buildLoadMessage(xml, { dark: this.deps.isDark() }));
+        this.loadWhenVisible();
         break;
       }
       case 'save':
@@ -209,13 +272,19 @@ export class DrawioEditor {
         break;
       }
       case 'export': {
-        if (!isExportingSource(this.source) || !this.exportPending || this.exportWriting) break;
+        if (ev.format === 'xml') {
+          const id = ev.message?.reloadId;
+          if (typeof id === 'number') this.finishReload(id, ev.scale);
+          break;
+        }
+        if (!isExportingSource(this.source) || !this.exportPending || this.exportWriting || typeof ev.data !== 'string') break;
+        const data = ev.data;
         this.clearExportTimer();
         this.exportWriting = true;
         let saved = false;
         try {
           const source = this.source;
-          await this.persist(() => source.writeExport(ev.data));
+          await this.persist(() => source.writeExport(data));
           saved = true;
         } catch (err) {
           new Notice('Drawio: failed to save diagram');
@@ -338,6 +407,8 @@ export class DrawioEditor {
 
   destroy(): void {
     this.destroyed = true;
+    this.stopWaitingForVisibility();
+    this.clearPendingReload();
     this.clearExportTimer();
     // Torn down while an export round-trip is in flight (e.g. the modal
     // closed right after an autosave): the reply will never arrive, so
