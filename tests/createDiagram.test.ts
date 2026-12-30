@@ -49,6 +49,29 @@ describe('resolveNewDiagramFolder', () => {
     expect(resolveNewDiagramFolder(settings('folder', 'Diagrams\\sub'), null)).toBe('Diagrams/sub');
     expect(resolveNewDiagramFolder(settings('folder', '//Diagrams//sub//'), null)).toBe('Diagrams/sub');
   });
+
+  it('folder mode resolves "./" relative to the active note folder', () => {
+    expect(resolveNewDiagramFolder(settings('folder', './assets/drawio'), 'Notes/Daily')).toBe('Notes/Daily/assets/drawio');
+    expect(resolveNewDiagramFolder(settings('folder', '.\\assets'), 'Notes')).toBe('Notes/assets');
+    expect(resolveNewDiagramFolder(settings('folder', ' ./assets/ '), 'Notes')).toBe('Notes/assets');
+  });
+
+  it('folder mode accepts "*/" as an alias for "./"', () => {
+    expect(resolveNewDiagramFolder(settings('folder', '*/assets/drawio'), 'Notes/Daily')).toBe('Notes/Daily/assets/drawio');
+  });
+
+  it('folder mode "." alone means the active note folder', () => {
+    expect(resolveNewDiagramFolder(settings('folder', '.'), 'Notes/Daily')).toBe('Notes/Daily');
+  });
+
+  it('relative folder falls back to vault root when the note is at root or none is open', () => {
+    expect(resolveNewDiagramFolder(settings('folder', './assets'), '/')).toBe('assets');
+    expect(resolveNewDiagramFolder(settings('folder', './assets'), null)).toBe('assets');
+  });
+
+  it('does not treat dotted folder names as relative', () => {
+    expect(resolveNewDiagramFolder(settings('folder', '.hidden/drawio'), 'Notes')).toBe('.hidden/drawio');
+  });
 });
 
 function diagramFile(path: string): TFile {

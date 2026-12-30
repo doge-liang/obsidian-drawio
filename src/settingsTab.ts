@@ -110,7 +110,10 @@ export class DrawioSettingTab extends PluginSettingTab {
       if (s.newDiagramLocation === 'folder') {
         new Setting(containerEl)
           .setName('New diagram folder')
-          .setDesc("Created automatically if it doesn't exist.")
+          .setDesc(
+            "Created automatically if it doesn't exist. Start with ./ to place diagrams " +
+            'relative to the current note, e.g. ./assets/drawio.',
+          )
           .addText((t) => t
             .setPlaceholder('Diagrams/drawio')
             .setValue(s.newDiagramFolder)
