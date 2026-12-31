@@ -12,6 +12,12 @@ function normalizeFolderPath(path: string): string {
 }
 
 /**
+ * A configured folder starting with "./" (or "*\/", or exactly "." / "*") is
+ * relative to the active note's folder, e.g. "./assets/drawio".
+ */
+const RELATIVE_FOLDER_RE = /^[.*](?:[\\/]|$)/;
+
+/**
  * Resolve the target folder ('' = vault root) for a new diagram from the
  * location setting and the active file's parent path (null when no file is open).
  */
@@ -21,7 +27,12 @@ export function resolveNewDiagramFolder(
 ): string {
   switch (settings.newDiagramLocation) {
     case 'current': return normalizeFolderPath(activeFileParentPath ?? '');
-    case 'folder': return normalizeFolderPath(settings.newDiagramFolder);
+    case 'folder': {
+      const folder = settings.newDiagramFolder.trim();
+      const rel = RELATIVE_FOLDER_RE.exec(folder);
+      if (rel) return normalizeFolderPath(`${activeFileParentPath ?? ''}/${folder.slice(rel[0].length)}`);
+      return normalizeFolderPath(folder);
+    }
     default: return '';
   }
 }
