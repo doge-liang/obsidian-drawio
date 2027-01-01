@@ -3,7 +3,7 @@
 // tests/sanitizeViewer.test.ts, so what the tests execute is byte-for-byte
 // what ships inside main.js.
 //
-// Two createElement("script") sites exist in the v31 viewer; the plugin-review
+// Two createElement("script") sites exist in the pinned viewer; the plugin-review
 // scanner flags that literal unconditionally, so neither may reach the bundle:
 //
 // 1. VIEWER_SCRIPT_LOADER — the MathJax-from-CDN helper: builds a <script>,
@@ -29,16 +29,18 @@ export const VIEWER_REPLACEMENTS = [
   {
     label: 'VIEWER_SCRIPT_LOADER',
     from:
-      'var V=document.createElement("script");V.setAttribute("type","text/javascript");' +
-      'V.setAttribute("src",l);v[0].parentNode.appendChild(V)',
+      'var Ia=document.createElement("script");Ia.setAttribute("type","text/javascript");' +
+      'Ia.setAttribute("src",q);Ia.onerror=function(){U=!0;var Ja=Editor.mathJaxQueue;' +
+      'Editor.mathJaxQueue=[];for(var pa=0;pa<Ja.length;pa++)Editor.onMathJaxDone();la()};' +
+      'za[0].parentNode.appendChild(Ia)',
     to: '',
   },
   {
     label: 'VIEWER_SVG_ICON_SCRIPT',
     from:
-      'k=null!=f.createElementNS?f.createElementNS(mxConstants.NS_SVG,"script"):' +
-      'f.createElement("script")',
-    to: 'k=f.createElementNS(mxConstants.NS_SVG,"script")',
+      'm=null!=g.createElementNS?g.createElementNS(mxConstants.NS_SVG,"script"):' +
+      'g.createElement("script")',
+    to: 'm=g.createElementNS(mxConstants.NS_SVG,"script")',
   },
 ];
 

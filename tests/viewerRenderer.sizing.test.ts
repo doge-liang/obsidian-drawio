@@ -42,10 +42,7 @@ describe('renderPreview standalone-svg sizing', () => {
 
     const svg = el.querySelector('svg');
     expect(svg).toBeTruthy();
-    // Size comes from the GraphViewer min-width/min-height (185x85); the origin
-    // is shifted negative to re-centre the diagram, which GraphViewer itself
-    // leaves 8px left-of-centre (see VIEWBOX_CENTERING_SHIFT and
-    // tests/viewerBorderContract.dom.test.ts).
+    // Keep the GraphViewer dimensions and apply its measured centering shift.
     const o = -VIEWBOX_CENTERING_SHIFT;
     expect(svg!.getAttribute('viewBox')).toBe(`${o} ${o} 185 85`);
     expect(svg!.getAttribute('width')).toBe('185');

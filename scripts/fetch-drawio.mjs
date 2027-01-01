@@ -1,5 +1,5 @@
 // Downloads a pinned drawio webapp (draw.war = ZIP) and extracts static files to webapp/.
-import { copyFileSync, createWriteStream, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -8,11 +8,11 @@ import { pipeline } from 'node:stream/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { bundleStencils } from './bundle-stencils.mjs';
 
-const DRAWIO_VERSION = 'v31.1.8';
+const DRAWIO_VERSION = 'v32.8.2';
 // SHA-256 of the pinned draw.war — MUST match DRAWIO_WAR_SHA256 in
 // src/constants.ts (guarded by tests/drawioVersionSync.test.ts), so the
 // build-time fetch and the runtime installer accept the exact same bytes.
-const WAR_SHA256 = '46389bd60810f9775cd463c9eff4f4f8335f10926d613b0606ad4e978f46d49b';
+const WAR_SHA256 = '371035a600894ef033b1f7b0e673e067718f70d29983e3e3b223fbeeaee295f2';
 const WAR_URL = `https://github.com/jgraph/drawio/releases/download/${DRAWIO_VERSION}/draw.war`;
 const OUT_DIR = join(process.cwd(), 'webapp');
 
@@ -125,9 +125,14 @@ async function main() {
     }
 
     mkdirSync(join(process.cwd(), 'src', 'preview'), { recursive: true });
-    copyFileSync(join(OUT_DIR, 'js', 'viewer.min.js'),
-      join(process.cwd(), 'src', 'preview', 'viewer.min.txt'));
-    await bundleStencils(OUT_DIR, join(process.cwd(), 'src', 'preview', 'stencils.generated.txt'));
+    const packedStencils = await bundleStencils(
+      OUT_DIR, join(process.cwd(), 'src', 'preview', 'stencils.generated.txt'));
+    const viewer = await readFile(join(OUT_DIR, 'js', 'viewer.min.js'), 'utf8');
+    // Some WARs concatenate the standalone stencil script byte-for-byte into
+    // the viewer. The plugin loads the generated XML itself, so do not ship a
+    // redundant copy (or its loader). Leave the offline editor untouched.
+    await writeFile(join(process.cwd(), 'src', 'preview', 'viewer.min.txt'),
+      packedStencils ? viewer.replace(packedStencils, '') : viewer);
 
     await writeFile(join(OUT_DIR, 'DRAWIO_VERSION'), DRAWIO_VERSION + '\n');
     console.log(`drawio ${DRAWIO_VERSION} extracted to ${OUT_DIR}`);

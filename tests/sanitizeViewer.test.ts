@@ -23,7 +23,7 @@ describe.skipIf(!hasViewer)('build-time viewer sanitization', () => {
   });
 
   it('collapses the SVG icon-script ternary to the namespaced branch', () => {
-    expect(sanitized).toContain('k=f.createElementNS(mxConstants.NS_SVG,"script")');
+    expect(sanitized).toContain('m=g.createElementNS(mxConstants.NS_SVG,"script")');
   });
 
   it('still parses as JavaScript', () => {

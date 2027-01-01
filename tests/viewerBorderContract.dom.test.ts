@@ -13,7 +13,7 @@ import {
  * derived from, by measuring them off the REAL vendored viewer:
  *
  *   1. it insets the diagram by an 8px border;
- *   2. it sizes the SVG as `bounds + 25` (via `min-width`/`min-height`);
+ *   2. it sizes the SVG as `bounds + 17` (via `min-width`/`min-height`);
  *   3. it half-pixel-aligns shapes (`translate(0.5,0.5)`).
  *
  * Because 25 > 2*8, the right/bottom margins end up wider than the left/top
@@ -79,8 +79,8 @@ describe.skipIf(!hasViewer)('GraphViewer border/size contract', () => {
 
   it('insets the diagram by the border', () => {
     expect(shape, 'no rect matching the vertex geometry').toBeTruthy();
-    expect(Number(shape.getAttribute('x'))).toBe(VIEWER_BORDER);
-    expect(Number(shape.getAttribute('y'))).toBe(VIEWER_BORDER);
+    expect(visibleOrigin('x')).toBe(VIEWER_BORDER + 0.5);
+    expect(visibleOrigin('y')).toBe(VIEWER_BORDER + 0.5);
   });
 
   it('sizes the svg as bounds plus the padding', () => {
@@ -94,13 +94,29 @@ describe.skipIf(!hasViewer)('GraphViewer border/size contract', () => {
 
   // The loop-closing check: derive the shift from what was just measured.
   it('agrees with the shipped centering shift', () => {
-    const border = Number(shape.getAttribute('x'));
-    const padding = parseFloat(svg.style.minWidth) - GEOM.w;
-    const align = halfPixelOffset();
-    const left = border + align;
-    const right = padding - border - align;
-    expect(VIEWBOX_CENTERING_SHIFT).toBe((right - left) / 2);
+    for (const [axis, size, geometry] of [
+      ['x', svg.style.minWidth, GEOM.w],
+      ['y', svg.style.minHeight, GEOM.h],
+    ] as const) {
+      const leading = visibleOrigin(axis);
+      const trailing = parseFloat(size) - geometry - leading;
+      expect(VIEWBOX_CENTERING_SHIFT).toBe((trailing - leading) / 2);
+    }
   });
+
+  function visibleOrigin(axis: 'x' | 'y'): number {
+    let origin = Number(shape.getAttribute(axis));
+    for (let node: Element | null = shape.parentElement; node && node !== svg; node = node.parentElement) {
+      const transform = node.getAttribute('transform');
+      if (!transform) continue;
+      // The new viewer translates the drawing as a group instead of
+      // rewriting its coordinates. Account for that and the alignment.
+      const match = /^translate\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)(?:\s*scale\(\s*([\d.]+)\s*\))?$/.exec(transform);
+      expect(match, `Unexpected transform: ${transform}`).toBeTruthy();
+      origin = origin * Number(match![3] ?? 1) + Number(match![axis === 'x' ? 1 : 2]);
+    }
+    return origin;
+  }
 
   /** The `translate(0.5,0.5)` GraphViewer wraps shapes in, or 0 if it stops. */
   function halfPixelOffset(): number {
